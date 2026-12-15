@@ -10,7 +10,7 @@
     "android:apk": "npm run android:sync && cd android && gradlew.bat assembleDebug"
   },
   "dependencies": {
-    "@capacitor/android": "8.5.3",
+    "@capacitor/android": "9.2.0",
     "@capacitor/core": "8.5.3",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
