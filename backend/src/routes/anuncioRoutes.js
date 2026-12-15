@@ -14,6 +14,8 @@ const AnuncioController = require('../controllers/AnuncioController');
 // Importa o middleware de autenticação JWT para proteger rotas administrativas e pessoais.
 const authMiddleware = require('../middlewares/authMiddleware');
 const optionalAuthMiddleware = require('../middlewares/optionalAuthMiddleware');
+const validar = require('../middlewares/validarMiddleware');
+const { paramsId } = require('../validacao/esquemas');
 
 // Importa a instância pré-configurada do Multer para lidar com upload de mídias/arquivos de imagem.
 const upload = require('../config/multer');
@@ -61,13 +63,13 @@ router.post('/cleanup', cronMiddleware, AnuncioController.triggerCleanup); // Ta
 // Sugestões da busca (antes de /:id para não colidir)
 router.get('/suggest', AnuncioController.suggest);
 
-router.get('/:id', AnuncioController.get);
+router.get('/:id', validar({ params: paramsId }), AnuncioController.get);
 
 // "Quem viu também viu" (público)
-router.get('/:id/recommendations', AnuncioController.recomendacoes);
+router.get('/:id/recommendations', validar({ params: paramsId }), AnuncioController.recomendacoes);
 
 // Visualização / clique no WhatsApp: público, identifica o usuário se houver token
-router.post('/:id/events', optionalAuthMiddleware, AnuncioController.registrarEvento);
+router.post('/:id/events', optionalAuthMiddleware, validar({ params: paramsId }), AnuncioController.registrarEvento);
 
 // ==========================================
 // ROTAS PROTEGIDAS (Exigem Token JWT Válido)
@@ -102,24 +104,24 @@ router.post('/', uploadFields, AnuncioController.create);
  *   - 'uploadFields': Permite atualizar as imagens principais ou adicionais do anúncio.
  * Mapeamento: AnuncioController.update
  */
-router.put('/:id', uploadFields, AnuncioController.update);
+router.put('/:id', uploadFields, validar({ params: paramsId }), AnuncioController.update);
 
 /**
  * Rota: DELETE /:id
  * Descrição: Remove ou desativa um anúncio existente (normalmente realiza um soft-delete).
  * Mapeamento: AnuncioController.delete
  */
-router.delete('/:id', AnuncioController.delete);
+router.delete('/:id', validar({ params: paramsId }), AnuncioController.delete);
 
 /**
  * Rota: POST /:id/restore
  * Descrição: Restaura um anúncio previamente removido (soft-deleted) tornando-o visível novamente.
  * Mapeamento: AnuncioController.restore
  */
-router.post('/:id/restore', AnuncioController.restore);
+router.post('/:id/restore', validar({ params: paramsId }), AnuncioController.restore);
 
 // Pausar / reativar sem mandar para a lixeira
-router.patch('/:id/status', AnuncioController.alterarStatus);
+router.patch('/:id/status', validar({ params: paramsId }), AnuncioController.alterarStatus);
 
 // Exporta o roteador configurado para ser incorporado no index de rotas.
 module.exports = router;
